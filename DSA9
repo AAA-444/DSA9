@@ -1,0 +1,100 @@
+#include <stdio.h> 
+#include <stdlib.h> 
+#include <math.h>
+// Node structure for a term in the polynomial 
+typedef struct Node {
+int coeff; // Coefficient
+int x, y, z; // Powers of x, y, z
+struct Node *next; // Pointer to the next node
+} Node;
+// Function to create a new node
+Node* createNode(int coeff, int x, int y, int z) { 
+Node *newNode = (Node *)malloc(sizeof(Node)); 
+newNode->coeff = coeff;
+newNode->x = x; 
+newNode->y = y; 
+newNode->z = z;
+newNode->next = newNode; // Points to itself (circular list) 
+return newNode;
+}
+// Function to insert a term into the polynomial
+void insertTerm(Node *header, int coeff, int x, int y, int z) { 
+Node *newNode = createNode(coeff, x, y, z);
+Node *temp = header;
+// Traverse to the end of the circular list 
+while(temp->next != header) {
+temp = temp->next;
+}
+// Insert the new node 
+temp->next = newNode; 
+newNode->next = header;
+}
+// Function to display the polynomial 
+void displayPoly(Node *header) {
+if(header->next == header) { 
+printf("0\n");
+return;
+}
+Node *temp = header->next;
+while(temp != header) {
+printf("%+d(x^%d)(y^%d)(z^%d) ", temp->coeff, temp->x, temp->y, temp->z); 
+temp = temp->next;
+}
+printf("\n");
+}
+// Function to evaluate the polynomial
+int evaluatePoly(Node *header, int xVal, int yVal, int zVal) { 
+int result = 0;
+Node *temp = header->next; 
+while(temp != header) {
+result += temp->coeff * pow(xVal, temp->x) * pow(yVal, temp->y) * pow(zVal, temp-
+>z);
+}
+temp = temp->next;
+return result;
+}
+// Function to add two polynomials
+Node* addPolynomials(Node *poly1, Node *poly2) {
+Node *result = createNode(0, 0, 0, 0);// Header node for result 
+Node *p1 = poly1->next;
+Node *p2 = poly2->next;
+while(p1 != poly1 || p2 != poly2) {
+if(p1 != poly1 && (p2 == poly2 || (p1->x == p2->x && p1->y == p2->y && p1->z == 
+p2->z))) {
+p1->z);
+insertTerm(result, p1->coeff + (p2 != poly2 ? p2->coeff : 0), p1->x, p1->y,
+p1 = p1->next;
+if(p2 != poly2) p2 = p2->next;
+} else if(p1 != poly1) {
+insertTerm(result, p1->coeff, p1->x, p1->y, p1->z); 
+p1 = p1->next;
+} else {
+insertTerm(result, p2->coeff, p2->x, p2->y, p2->z); 
+p2 = p2->next;
+}
+}
+return result;
+}
+int main() {
+// Polynomial P(x, y, z)
+Node *poly1 = createNode(0, 0, 0, 0);// Header node 
+insertTerm(poly1, 6, 2, 2, 1);
+insertTerm(poly1, -4, 0, 1, 5);
+insertTerm(poly1, 3, 3, 1, 1);
+insertTerm(poly1, 2, 1, 5, 1);
+insertTerm(poly1, -2, 1, 1, 3);
+printf("Polynomial P(x, y, z):\n");
+displayPoly(poly1);
+// Polynomial Q(x, y, z)
+Node *poly2 = createNode(0, 0, 0, 0);// Header node
+printf("\nPolynomial Q(x, y, z):\n");
+displayPoly(poly2);
+// Sum of P and Q
+Node *polySum = addPolynomials(poly1, poly2); 
+printf("\nSum of P(x, y, z) and Q(x, y, z):\n"); 
+displayPoly(polySum);
+// Evaluate P(x, y, z) at x=1, y=2, z=3 
+int result = evaluatePoly(poly1, 1, 2, 1);
+printf("\nValue of P(x, y, z) at x=1, y=2, z=1: %d\n", result);
+return 0;
+}
